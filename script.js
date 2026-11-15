@@ -1,197 +1,245 @@
+/* =========================================
+   VORTEX | MAIN JAVASCRIPT
+========================================= */
 
-/* =================================
-   VORTEX - LANGUAGE SYSTEM
-================================= */
+document.addEventListener("DOMContentLoaded", function () {
 
-const languageButton = document.getElementById("language");
+    /* 1. LOADING SCREEN */
 
-const translations = {
-    fa: {
-        greeting: "درود 👋",
-        heroTitle: 'من <span>علی اکبر</span> هستم',
-        heroDescription: "طراح سایت و علاقه‌مند به تکنولوژی، طراحی مدرن و هوش مصنوعی. هدف من ساخت وب‌سایت‌هایی سریع، زیبا و حرفه‌ای است.",
-        resume: "دانلود رزومه",
-        projects: "دیدن نمونه‌کار",
+    function hideLoader() {
+        const loader = document.getElementById("loader");
 
-        aboutTitle: "درباره من",
-        aboutText: 'درود، من علی اکبر با برند شخصی <strong>VORTEX</strong> هستم. در زمینه طراحی وب فعالیت می‌کنم و به خلق رابط‌های کاربری مدرن، سریع و مینیمال علاقه دارم. در کنار برنامه‌نویسی، به هوش مصنوعی و دنیای خودرو، مخصوصاً BMW، علاقه زیادی دارم.',
+        if (loader) {
+            loader.classList.add("hide");
+        }
+    }
 
-        skillsTitle: "مهارت‌ها",
+    hideLoader();
+    window.addEventListener("load", hideLoader);
+    setTimeout(hideLoader, 2000);
 
-        stats: [
-            "پروژه انجام شده",
-            "خط کد نوشته شده",
-            "مهارت تخصصی",
-            "ساعت یادگیری"
+
+    /* 2. TYPING ANIMATION */
+
+    const typingElement = document.querySelector(".typing");
+
+    const typingTexts = {
+        fa: [
+            "طراح وب و توسعه‌دهنده",
+            "علاقه‌مند به تکنولوژی",
+            "خالق تجربه‌های دیجیتال"
         ],
+        en: [
+            "Web Designer & Developer",
+            "Technology Enthusiast",
+            "Digital Experience Creator"
+        ]
+    };
 
-        servicesTitle: "خدمات من",
+    let textIndex = 0;
+    let charIndex = 0;
+    let deleting = false;
+    let typingTimer;
 
-        services: [
-            ["طراحی سایت", "طراحی وب‌سایت‌های مدرن، سریع و ریسپانسیو با HTML و CSS"],
-            ["طراحی رابط کاربری", "ساخت رابط‌های کاربری زیبا و حرفه‌ای با تمرکز روی تجربه کاربر"],
-            ["هوش مصنوعی", "استفاده از ابزارهای هوش مصنوعی برای افزایش سرعت و کیفیت کار"],
-            ["طراحی ریسپانسیو", "نمایش صحیح سایت روی موبایل، تبلت و کامپیوتر"]
-        ],
+    function startTyping() {
+        if (!typingElement) return;
 
-        contactTitle: "تماس با من",
-        contactText: "برای همکاری، طراحی سایت یا مشاوره با من در ارتباط باشید.",
+        clearTimeout(typingTimer);
 
-        footer: ["خانه", "پروژه‌ها", "تماس"]
-    },
+        const lang = document.documentElement.lang === "en"
+            ? "en"
+            : "fa";
 
-    en: {
-        greeting: "Hello 👋",
-        heroTitle: 'I am <span>Ali Akbar</span>',
-        heroDescription: "A web designer passionate about technology, modern design, and artificial intelligence. My goal is to create fast, beautiful, and professional websites.",
-        resume: "Download Resume",
-        projects: "View My Projects",
+        const texts = typingTexts[lang];
+        const currentText = texts[textIndex % texts.length];
 
-        aboutTitle: "About Me",
-        aboutText: 'Hello, I am Ali Akbar, known by my personal brand <strong>VORTEX</strong>. I work in web design and enjoy creating modern, fast, and minimal user interfaces. Besides programming, I am passionate about artificial intelligence and the automotive world, especially BMW.',
+        if (!deleting) {
+            typingElement.textContent =
+                currentText.substring(0, charIndex + 1);
 
-        skillsTitle: "My Skills",
+            charIndex++;
 
-        stats: [
-            "Projects Completed",
-            "Lines of Code Written",
-            "Professional Skills",
-            "Hours of Learning"
-        ],
+            if (charIndex >= currentText.length) {
+                deleting = true;
+                typingTimer = setTimeout(startTyping, 1500);
+                return;
+            }
+        } else {
+            typingElement.textContent =
+                currentText.substring(0, charIndex - 1);
 
-        servicesTitle: "My Services",
+            charIndex--;
 
-        services: [
-            ["Web Design", "Modern, fast, and responsive websites built with HTML and CSS."],
-            ["UI Design", "Creating beautiful and professional user interfaces focused on user experience."],
-            ["Artificial Intelligence", "Using AI tools to improve workflow speed and quality."],
-            ["Responsive Design", "Websites that work perfectly on mobile, tablet, and desktop."]
-        ],
+            if (charIndex <= 0) {
+                deleting = false;
+                textIndex++;
+            }
+        }
 
-        contactTitle: "Contact Me",
-        contactText: "Feel free to contact me for collaboration, web design, or consultation.",
-
-        footer: ["Home", "Projects", "Contact"]
-    }
-};
-
-
-/* =================================
-   APPLY LANGUAGE
-================================= */
-
-function setLanguage(lang) {
-
-    const t = translations[lang];
-
-    if (!t) return;
-
-    const english = lang === "en";
-
-    document.documentElement.lang = lang;
-    document.documentElement.dir = english ? "ltr" : "rtl";
-
-    if (languageButton) {
-        languageButton.textContent = english ? "FA" : "EN";
+        typingTimer = setTimeout(
+            startTyping,
+            deleting ? 45 : 90
+        );
     }
 
-    // Hero
-    const hero = document.querySelector(".hero-text");
+    startTyping();
 
-    if (hero) {
-        hero.querySelector("h3").textContent = t.greeting;
-        hero.querySelector("h1").innerHTML = t.heroTitle;
-        hero.querySelector("p").textContent = t.heroDescription;
-    }
 
-    // Buttons
-    const resume = document.querySelector(".buttons .btn");
-    const projects = document.querySelector(".projects-btn span");
+    /* 3. LANGUAGE CHANGE */
 
-    if (resume) resume.textContent = t.resume;
-    if (projects) projects.textContent = t.projects;
+    document.addEventListener("languageChanged", function () {
+        clearTimeout(typingTimer);
 
-    // About
-    const about = document.querySelector(".about");
+        textIndex = 0;
+        charIndex = 0;
+        deleting = false;
 
-    if (about) {
-        about.querySelector("h2").textContent = t.aboutTitle;
-        about.querySelector("p").innerHTML = t.aboutText;
-    }
-
-    // Skills
-    const skills = document.querySelector(".skills");
-
-    if (skills) {
-        skills.querySelector("h2").textContent = t.skillsTitle;
-    }
-
-    // Statistics
-    document.querySelectorAll(".stats .stat-box p").forEach((item, i) => {
-        if (t.stats[i]) item.textContent = t.stats[i];
+        startTyping();
     });
 
-    // Services
-    const services = document.querySelector(".services");
 
-    if (services) {
-        services.querySelector("h2").textContent = t.servicesTitle;
+    /* 4. STATISTICS COUNTER */
 
-        services.querySelectorAll(".service-card").forEach((card, i) => {
-            if (!t.services[i]) return;
+    const counters = document.querySelectorAll("[data-target]");
 
-            card.querySelector("h3").textContent = t.services[i][0];
-            card.querySelector("p").textContent = t.services[i][1];
+    function animateCounter(counter) {
+        if (counter.dataset.started === "true") return;
+
+        const target = Number(counter.dataset.target);
+
+        if (!Number.isFinite(target)) return;
+
+        counter.dataset.started = "true";
+
+        const duration = 1500;
+        const startTime = performance.now();
+
+        function updateCounter(now) {
+            const progress = Math.min(
+                (now - startTime) / duration,
+                1
+            );
+
+            const value = Math.floor(target * progress);
+
+            counter.textContent = value.toLocaleString(
+                document.documentElement.lang === "en"
+                    ? "en-US"
+                    : "fa-IR"
+            );
+
+            if (progress < 1) {
+                requestAnimationFrame(updateCounter);
+            }
+        }
+
+        requestAnimationFrame(updateCounter);
+    }
+
+    if ("IntersectionObserver" in window) {
+        const counterObserver = new IntersectionObserver(
+            function (entries) {
+                entries.forEach(function (entry) {
+                    if (entry.isIntersecting) {
+                        animateCounter(entry.target);
+                        counterObserver.unobserve(entry.target);
+                    }
+                });
+            },
+            { threshold: 0.4 }
+        );
+
+        counters.forEach(function (counter) {
+            counterObserver.observe(counter);
+        });
+    } else {
+        counters.forEach(animateCounter);
+    }
+
+
+    /* 5. BACK TO TOP */
+
+    const topButton = document.getElementById("topBtn");
+
+    if (topButton) {
+        function checkScroll() {
+            if (window.scrollY > 300) {
+                topButton.classList.add("show");
+            } else {
+                topButton.classList.remove("show");
+            }
+        }
+
+        window.addEventListener("scroll", checkScroll);
+        checkScroll();
+
+        topButton.addEventListener("click", function () {
+            window.scrollTo({
+                top: 0,
+                behavior: "smooth"
+            });
         });
     }
 
-    // Contact
-    const contact = document.querySelector(".contact");
 
-    if (contact) {
-        const title = contact.querySelector(":scope > h2");
-        const paragraph = contact.querySelector(":scope > p");
+    /* 6. SMOOTH SCROLL */
 
-        if (title) title.textContent = t.contactTitle;
-        if (paragraph) paragraph.textContent = t.contactText;
-    }
+    document.querySelectorAll('a[href^="#"]').forEach(function (link) {
+        link.addEventListener("click", function (event) {
+            const targetId = link.getAttribute("href");
 
-    // Footer
-    document.querySelectorAll(".footer-links a").forEach((link, i) => {
-        if (t.footer[i]) link.textContent = t.footer[i];
+            if (!targetId || targetId === "#") return;
+
+            const target = document.querySelector(targetId);
+
+            if (!target) return;
+
+            event.preventDefault();
+
+            target.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+        });
     });
 
-    // Meta description
-    const meta = document.querySelector('meta[name="description"]');
 
-    if (meta) {
-        meta.content = english
-            ? "Ali Akbar VORTEX | Web Developer - Modern Web Design, HTML, CSS and AI."
-            : "Ali Akbar VORTEX | Web Developer - طراحی سایت مدرن، HTML، CSS و هوش مصنوعی";
+    /* 7. SCROLL REVEAL */
+
+    const revealElements = document.querySelectorAll(
+        ".about, .skills, .services, .contact, .stat-box, .service-card"
+    );
+
+    if ("IntersectionObserver" in window) {
+        const revealObserver = new IntersectionObserver(
+            function (entries, observer) {
+                entries.forEach(function (entry) {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add("active");
+                        observer.unobserve(entry.target);
+                    }
+                });
+            },
+            { threshold: 0.12 }
+        );
+
+        revealElements.forEach(function (element) {
+            revealObserver.observe(element);
+        });
+    } else {
+        revealElements.forEach(function (element) {
+            element.classList.add("active");
+        });
     }
 
-    localStorage.setItem("vortex-language", lang);
 
-    document.dispatchEvent(new Event("languageChanged"));
-}
+    /* 8. VORTEX CONSOLE */
 
+    console.log(
+        "%c VORTEX ",
+        "background:#111;color:#2563eb;font-size:25px;font-weight:bold;padding:10px;"
+    );
 
-/* =================================
-   LANGUAGE BUTTON
-================================= */
+    console.log("Welcome to VORTEX | Ali Akbar");
 
-if (languageButton) {
-    languageButton.addEventListener("click", () => {
-        const current = document.documentElement.lang;
-        setLanguage(current === "fa" ? "en" : "fa");
-    });
-}
-
-
-/* =================================
-   LOAD SAVED LANGUAGE
-================================= */
-
-const savedLanguage = localStorage.getItem("vortex-language") || "fa";
-
-setLanguage(savedLanguage);
+});
