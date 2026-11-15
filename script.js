@@ -5,19 +5,19 @@
 document.addEventListener("DOMContentLoaded", function () {
 
     /* 1. LOADING SCREEN */
+function hideLoader() {
+    const loader = document.querySelector(".loader");
 
-    function hideLoader() {
-        const loader = document.getElementById("loader");
-
-        if (loader) {
-            loader.classList.add("hide");
-        }
+    if (loader) {
+        loader.classList.add("hide");
     }
+}
 
-    hideLoader();
-    window.addEventListener("load", hideLoader);
-    setTimeout(hideLoader, 2000);
+document.addEventListener("DOMContentLoaded", hideLoader);
+window.addEventListener("load", hideLoader);
 
+setTimeout(hideLoader, 2000);
+    
 
     /* 2. TYPING ANIMATION */
 
