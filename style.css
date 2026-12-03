@@ -1472,3 +1472,8 @@ body::before {
     <i class="fa-brands fa-js"></i>
     <h3>JavaScript</h3>
 </div>
+#topBtn.show {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
