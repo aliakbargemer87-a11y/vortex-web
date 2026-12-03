@@ -1468,3 +1468,7 @@ body::before {
     visibility: hidden;
     pointer-events: none;
 }
+<div class="card">
+    <i class="fa-brands fa-js"></i>
+    <h3>JavaScript</h3>
+</div>
